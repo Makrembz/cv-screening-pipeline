@@ -1,0 +1,45 @@
+# requirements.txt — RecruitIQ recruitment filtering system
+# Python environment  |  unpinned dependencies
+#
+# After installing, download the spaCy model:
+#   python -m spacy download en_core_web_md
+#
+# Full setup (one-liner):
+#   pip install -r requirements.txt && python -m spacy download en_core_web_md
+#
+# ── PDF extraction ────────────────────────────────────────────────────────────
+pdfplumber
+
+# ── NLP / ML — local, no GPU required ────────────────────────────────────────
+# spaCy: NER, noun-chunk extraction, dependency parsing, word vectors
+spacy
+# en_core_web_md model (~43 MB) — installed separately via:
+#   python -m spacy download en_core_web_md
+
+# sentence-transformers: weighted sub-score cosine similarity
+sentence-transformers
+
+# sentence-transformers dependencies
+torch          # CPU-only is fine; GPU used automatically if available
+transformers
+huggingface-hub
+tokenizers
+
+# ── API backend ───────────────────────────────────────────────────────────────
+fastapi
+uvicorn[standard]
+python-multipart      # required for FastAPI File/Form uploads
+pydantic
+
+# ── Groq API client (chatbot stages) ─────────────────────────────────────────
+httpx                # used directly in question_gen.py / answer_eval.py
+python-dotenv         # loads GROQ_API_KEY from .env
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest
+pytest-asyncio       # async FastAPI endpoint tests (if added later)
+
+# ── Development utilities (optional but recommended) ─────────────────────────
+# Uncomment to enable:
+# httpie               # CLI API testing: http POST localhost:8000/upload-cv
+# rich                 # prettier terminal output in demo.py

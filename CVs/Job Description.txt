@@ -1,0 +1,62 @@
+Job Title: AI Research & Engineering Intern
+Location: Remote / Hybrid
+Duration: 3–6 months
+Experience Required: 0 years (students or recent graduates)
+About the Role
+
+We are seeking a highly motivated AI Research & Engineering Intern to work on cutting-edge problems in machine learning, deep learning, and applied AI systems. This role is designed for candidates with strong foundational knowledge and exceptional problem-solving ability, even without formal work experience.
+
+You will collaborate with engineers and researchers to design, implement, and evaluate machine learning models in real-world scenarios.
+
+Key Responsibilities
+Design, implement, and evaluate machine learning models (supervised, unsupervised, and/or reinforcement learning)
+Work with real-world datasets: preprocessing, feature engineering, and analysis
+Reproduce and extend results from recent AI research papers
+Optimize model performance and scalability
+Write clean, efficient, and well-documented code
+Communicate findings clearly through reports and presentations
+Minimum Requirements (Strict Filtering Criteria)
+Solid understanding of core concepts in:
+Machine Learning (bias-variance, overfitting, model evaluation)
+Linear Algebra (vectors, matrices, eigenvalues)
+Probability & Statistics
+Strong programming skills in Python
+Familiarity with at least one ML framework:
+TensorFlow / PyTorch / JAX
+Ability to implement ML algorithms from scratch (without libraries)
+Strong problem-solving skills (e.g., competitive programming, math contests, or equivalent rigor)
+Experience working with datasets (academic projects acceptable)
+Preferred Qualifications (High-Scoring Signals)
+Hands-on projects involving:
+Deep Learning (CNNs, RNNs, Transformers)
+NLP or Computer Vision
+Experience reading and implementing research papers (e.g., from arXiv)
+Contributions to GitHub projects or personal ML portfolio
+Familiarity with:
+Model optimization (regularization, hyperparameter tuning)
+Data pipelines and preprocessing at scale
+Exposure to:
+LLMs, generative AI, or fine-tuning techniques
+Strong mathematical maturity and analytical thinking
+Evaluation Criteria (for Resume Scoring Systems)
+
+Candidates will be scored based on:
+
+Technical depth (math + ML fundamentals)
+Project quality (complexity, originality, impact)
+Code proficiency (clarity, structure, GitHub presence)
+Research ability (paper implementation, experimentation)
+Problem-solving evidence (competitions, challenges, etc.)
+What Makes This Role Challenging
+Requires deep theoretical understanding, not just tool usage
+Emphasis on building models from scratch
+Expectation to read and apply research papers
+High standards for code quality and reasoning ability
+Nice-to-Have (Bonus Signals)
+Kaggle competitions or similar platforms
+Experience with cloud platforms (AWS/GCP/Azure)
+Knowledge of MLOps basics (versioning, deployment)
+Prior internships or research (not required, but valued)
+Note
+
+This is an entry-level role, but we are intentionally targeting candidates who demonstrate exceptional potential, strong fundamentals, and self-driven learning.

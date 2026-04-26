@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RecruitIQ — Candidate Screening Dashboard</title>
+<style>
+/* ── Google Fonts ─────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ── Design tokens ────────────────────────────────────────────────────── */
+:root {
+  --ink:         #0e0e0e;
+  --ink-muted:   #5a5a5a;
+  --ink-faint:   #a8a8a8;
+  --paper:       #f7f5f0;
+  --paper-warm:  #efecea;
+  --paper-card:  #ffffff;
+  --accent:      #c8451a;       /* terracotta — decisive, editorial */
+  --accent-soft: #f2ebe6;
+  --green:       #2a7d4f;
+  --green-soft:  #e6f4ec;
+  --orange:      #c87a1a;
+  --orange-soft: #fdf3e3;
+  --red:         #b83232;
+  --red-soft:    #fceaea;
+  --border:      #dedad4;
+  --border-dark: #c8c4be;
+  --shadow-sm:   0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:   0 4px 16px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.05);
+  --r:           6px;
+  --r-lg:        10px;
+  --mono:        'DM Mono', monospace;
+  --serif:       'Fraunces', Georgia, serif;
+  --sans:        'DM Sans', system-ui, sans-serif;
+  --transition:  160ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Reset & base ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────── */
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; }
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+@media (max-width: 760px) {
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    align-items: center;
+  }
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  color: var(--paper);
+}
+.logo em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--accent);
+}
+.logo small {
+  display: block;
+  font-family: var(--mono);
+  font-size: .65rem;
+  color: var(--ink-faint);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: .2rem;
+}
+.nav { display: flex; flex-direction: column; gap: .25rem; }
+@media (max-width: 760px) { .nav { flex-direction: row; flex-wrap: wrap; } }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .75rem;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 400;
+  color: #aaa;
+  transition: background var(--transition), color var(--transition);
+  user-select: none;
+  border: none;
+  background: none;
+  text-align: left;
+  width: 100%;
+}
+.nav-item .step-num {
+  font-family: var(--mono);
+  font-size: .7rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-item.active {
+  color: var(--paper);
+  background: rgba(255,255,255,.08);
+}
+.nav-item.active .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.nav-item.done { color: #6a6a6a; }
+.nav-item.done .step-num {
+  background: #333;
+  border-color: #333;
+  color: #aaa;
+}
+
+/* ── Main content ─────────────────────────────────────────────────────── */
+.main {
+  padding: 2.5rem 2rem 4rem;
+  max-width: 860px;
+}
+@media (max-width: 760px) { .main { padding: 1.5rem 1rem 3rem; } }
+
+/* ── Section ──────────────────────────────────────────────────────────── */
+.section {
+  display: none;
+  animation: fadeUp .3s ease both;
+}
+.section.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+}
+.section-header h2 {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.section-header p {
+  font-size: .875rem;
+  color: var(--ink-muted);
+  margin-top: .3rem;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.25rem;
+}
+
+/* ── Form elements ────────────────────────────────────────────────────── */
+label.field-label {
+  display: block;
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+textarea, input[type="file"] {
+  width: 100%;
+  font-family: var(--sans);
+  font-size: .9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--r);
+  padding: .75rem 1rem;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200,69,26,.12);
+}
+textarea { min-height: 160px; }
+input[type="file"] { cursor: pointer; padding: .6rem .8rem; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .55rem 1.2rem;
+  border-radius: var(--r);
+  border: none;
+  font-family: var(--sans);
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+  user-select: none;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+.btn-primary:not(:disabled):hover { opacity: .88; box-shadow: var(--shadow-md); }
+.btn-secondary {
+  background: var(--paper-warm);
+  color: var(--ink);
+  border: 1px solid var(--border-dark);
+}
+.btn-secondary:not(:disabled):hover { background: var(--border); }
+.btn-sm { padding: .35rem .8rem; font-size: .8rem; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:not(:disabled):hover { opacity: .88; }
+
+/* ── Toast / confirmation ─────────────────────────────────────────────── */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .82rem;
+  padding: .4rem .8rem;
+  border-radius: 20px;
+  font-weight: 500;
+  margin-top: .75rem;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.toast.show { opacity: 1; }
+.toast-ok  { background: var(--green-soft);  color: var(--green); }
+.toast-err { background: var(--red-soft);    color: var(--red); }
+.toast-info { background: var(--accent-soft); color: var(--accent); }
+
+/* ── Loading spinner ──────────────────────────────────────────────────── */
+.spinner {
+  display: none;
+  width: 16px; height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+.spinner.active { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Tables ───────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; border-radius: var(--r-lg); border: 1px solid var(--border); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .875rem;
+}
+thead tr { background: var(--paper-warm); }
+th {
+  padding: .65rem 1rem;
+  text-align: left;
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr.row-rejected { opacity: .42; }
+tr.row-rejected td { color: var(--ink-muted); }
+
+/* ── Score badge ──────────────────────────────────────────────────────── */
+.score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: .82rem;
+  font-weight: 500;
+}
+.score-strong { background: var(--green-soft);  color: var(--green); }
+.score-neutral { background: var(--orange-soft); color: var(--orange); }
+.score-weak   { background: var(--red-soft);    color: var(--red); }
+
+/* ── CV score bar ─────────────────────────────────────────────────────── */
+.score-bar-wrap { display: flex; align-items: center; gap: .6rem; }
+.score-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+.score-bar-label { font-family: var(--mono); font-size: .78rem; color: var(--ink-muted); width: 36px; text-align: right; }
+
+/* ── Recommendation pill ──────────────────────────────────────────────── */
+.pill {
+  display: inline-block;
+  padding: .2rem .65rem;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.pill-shortlist { background: var(--green-soft);  color: var(--green); }
+.pill-reject    { background: var(--red-soft);    color: var(--red); }
+
+/* ── Interview section ────────────────────────────────────────────────── */
+.question-card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+.question-num {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--ink-faint);
+}
+.question-type-tag {
+  font-size: .68rem;
+  font-weight: 500;
+  padding: .15rem .5rem;
+  border-radius: 4px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tag-skill       { background: #e8f0fd; color: #2251c9; }
+.tag-gap         { background: var(--orange-soft); color: var(--orange); }
+.tag-motivation  { background: var(--green-soft);  color: var(--green); }
+.tag-general     { background: var(--paper-warm);  color: var(--ink-muted); }
+.question-text {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+}
+.progress-bar-wrap {
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 4px;
+}
+.progress-pip {
+  flex: 1;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--border);
+  transition: background .3s;
+}
+.progress-pip.done    { background: var(--accent); }
+.progress-pip.current { background: var(--accent); opacity: .45; }
+
+.eval-result {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--r);
+  border-left: 3px solid;
+  font-size: .875rem;
+  line-height: 1.55;
+  display: none;
+}
+.eval-result.show { display: block; }
+.eval-strong  { background: var(--green-soft);  border-color: var(--green);  color: #1a5436; }
+.eval-neutral { background: var(--orange-soft); border-color: var(--orange); color: #7a4a0a; }
+.eval-weak    { background: var(--red-soft);    border-color: var(--red);    color: #7a1a1a; }
+.eval-score-line {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .35rem;
+  font-weight: 500;
+}
+
+/* ── Results section ──────────────────────────────────────────────────── */
+.results-meta {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.results-stat {
+  flex: 1;
+  min-width: 120px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+.results-stat-num {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
+.results-stat-label {
+  font-size: .75rem;
+  color: var(--ink-muted);
+  margin-top: .2rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+/* ── Error banner ─────────────────────────────────────────────────────── */
+.error-banner {
+  display: none;
+  background: var(--red-soft);
+  border: 1px solid #f5c0c0;
+  color: var(--red);
+  padding: .75rem 1rem;
+  border-radius: var(--r);
+  font-size: .875rem;
+  margin-top: .75rem;
+  line-height: 1.5;
+}
+.error-banner.show { display: block; }
+
+/* ── Misc ─────────────────────────────────────────────────────────────── */
+.flex-row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.mt1 { margin-top: .75rem; }
+.mt2 { margin-top: 1.25rem; }
+.candidate-header {
+  background: var(--paper-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.candidate-header-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1rem;
+}
+.candidate-header-meta { font-size: .8rem; color: var(--ink-muted); }
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-top: .5rem;
+}
+.keyword-chip {
+  font-family: var(--mono);
+  font-size: .7rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--border-dark);
+  color: var(--ink-muted);
+  padding: .15rem .5rem;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Sidebar nav ──────────────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="logo">Recruit<em>IQ</em><small>screening dashboard</small></div>
+    <div class="nav">
+      <button class="nav-item active" data-section="s1" onclick="showSection('s1')">
+        <span class="step-num">1</span> Job Setup
+      </button>
+      <button class="nav-item" data-section="s2" onclick="showSection('s2')">
+        <span class="step-num">2</span> CV Upload
+      </button>
+      <button class="nav-item" data-section="s3" onclick="showSection('s3')">
+        <span class="step-num">3</span> Interview
+      </button>
+      <button class="nav-item" data-section="s4" onclick="showSection('s4')">
+        <span class="step-num">4</span> Results
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Main ─────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ── Section 1: Job Setup ──────────────────────────────────────── -->
+    <div class="section active" id="s1">
+      <div class="section-header">
+        <h2>Job Description</h2>
+        <p>Paste the full job description. It will be used across all stages.</p>
+      </div>
+      <div class="card">
+        <label class="field-label" for="jd-input">Job description</label>
+        <textarea id="jd-input" placeholder="Paste the full job description here — required skills, experience level, responsibilities…"></textarea>
+        <div class="flex-row mt1">
+          <button class="btn btn-primary" onclick="saveJD()">
+            <span id="jd-spinner" class="spinner"></span>
+            Save job description
+          </button>
+          <div class="toast toast-ok" id="jd-toast">&#10003; Saved — ready to upload CVs</div>
+        </div>
+        <div class="error-banner" id="jd-error"></div>
+      </div>
+    </div>
+
+    <!-- ── Section 2: CV Upload ──────────────────────────────────────── -->
+    <div class="section" id="s2">
+      <div class="section-header">
+        <h2>CV Upload</h2>
+        <p>Upload one or more PDF CVs. Each will be scored against the job description.</p>
+      </div>
+      <div class="card">
+        <label class="field-label" for="cv-input">Select PDF files</label>
+        <input type="file" id="cv-input" accept=".pdf" multiple>
+        <div class="flex-row mt1">
+          <button class="btn btn-primary" onclick="uploadCVs()">
+            <span id="cv-spinner" class="spinner"></span>
+            Upload &amp; screen
+          </button>
+          <span id="cv-progress" style="font-size:.82rem;color:var(--ink-muted)"></span>
+        </div>
+        <div class="error-banner" id="cv-error"></div>
+      </div>
+
+      <div id="cv-table-wrap" style="display:none">
+        <div class="table-wrap">
+          <table id="cv-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>CV score</th>
+                <th>Top skills</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Section 3: Interview ───────────────────────────────────────── -->
+    <div class="section" id="s3">
+      <div class="section-header">
+        <h2>Pre-screening Interview</h2>
+        <p>Answer each question in the candidate's voice. The AI evaluates every response in real time.</p>
+      </div>
+
+      <div id="interview-placeholder" class="card" style="color:var(--ink-muted);font-size:.9rem">
+        Click <strong>Start Interview</strong> next to a passed candidate in Section 2.
+      </div>
+
+      <div id="interview-container" style="display:none">
+        <div class="candidate-header" id="interview-header"></div>
+        <div class="progress-bar-wrap" id="progress-pips"></div>
+        <div class="question-card" id="question-card"></div>
+        <div id="interview-done" style="display:none" class="card mt2">
+          <p style="color:var(--ink-muted);font-size:.9rem;margin-bottom:1rem">All questions answered for this candidate.</p>
+          <button class="btn btn-green" onclick="showSection('s4'); loadResults()">
+            View final results &#8594;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Section 4: Results ─────────────────────────────────────────── -->
+    <div class="section" id="s4">
+      <div class="section-header">
+        <h2>Final Rankings</h2>
+        <p>Combined CV + chatbot score with shortlist recommendations.</p>
+      </div>
+
+      <div id="results-placeholder" class="card" style="color:var(--ink-muted);font-size:.9rem">
+        Complete at least one interview session, then click <strong>Load results</strong>.
+      </div>
+
+      <div id="results-container" style="display:none">
+        <div class="results-meta" id="results-stats"></div>
+        <div class="flex-row" style="margin-bottom:1rem">
+          <button class="btn btn-secondary" onclick="loadResults()">
+            <span id="results-spinner" class="spinner"></span>
+            Refresh
+          </button>
+          <button class="btn btn-primary" onclick="exportCSV()">&#8595; Export CSV</button>
+        </div>
+        <div class="error-banner" id="results-error"></div>
+        <div class="table-wrap">
+          <table id="results-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Candidate</th>
+                <th>Final score</th>
+                <th>CV</th>
+                <th>Chatbot avg</th>
+                <th>Recommendation</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   STATE
+   ─────────────────────────────────────────────────────────────────────
+   All application state lives in a single plain object `S`.
+   No localStorage, no sessionStorage — everything is in-memory for the
+   session, matching the backend's in-memory model.
+
+   S.jd              — the saved job description string
+   S.candidates      — map of candidateId → { score, passed, attributes, row }
+   S.interview       — { candidateId, questions, currentQ, evaluations }
+   S.resultsData     — last /results payload (for CSV export)
+
+   Flow: S.jd must exist before uploads. S.candidates must have ≥1 passed
+   entry before interviews. S.interview must be complete before /results
+   is meaningful. This strict ordering is enforced via UI gating (buttons
+   disabled, error messages) rather than routing, keeping the code flat.
+═══════════════════════════════════════════════════════════════════════ */
+const API = 'http://localhost:8000';
+
+const S = {
+  jd: '',
+  candidates: {},   // candidateId → { score, passed, attributes }
+  interview: null,  // set by startInterview()
+  resultsData: null
+};
+
+/* ── Navigation ──────────────────────────────────────────────────────── */
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.section === id);
+  });
+}
+
+/* ── Utility helpers ─────────────────────────────────────────────────── */
+function showToast(id, cls) {
+  const el = document.getElementById(id);
+  el.className = `toast ${cls} show`;
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 6000);
+}
+
+function setSpinner(id, on) {
+  document.getElementById(id).classList.toggle('active', on);
+}
+
+function scoreClass(score) {
+  if (score >= 7) return 'strong';
+  if (score >= 4) return 'neutral';
+  return 'weak';
+}
+
+function questionTypeTag(index, total) {
+  // Mirror the structure guaranteed by question_gen.py:
+  // 0–1 = skill, 2 = gap, 3 = motivational, 4+ = general
+  if (index < 2) return ['tag-skill', 'Skill'];
+  if (index === 2) return ['tag-gap', 'Gap'];
+  if (index === 3) return ['tag-motivation', 'Motivation'];
+  return ['tag-general', 'General'];
+}
+
+async function apiFetch(path, options = {}) {
+  const resp = await fetch(`${API}${path}`, options);
+  if (!resp.ok) {
+    const body = await resp.json().catch(() => ({}));
+    throw new Error(body.detail || `HTTP ${resp.status}`);
+  }
+  return resp.json();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SECTION 1 — JOB SETUP
+═══════════════════════════════════════════════════════════════════════ */
+function saveJD() {
+  const val = document.getElementById('jd-input').value.trim();
+  if (!val) { showError('jd-error', 'Please paste a job description before saving.'); return; }
+  S.jd = val;
+  showToast('jd-toast', 'toast-ok');
+  // Mark step 1 done in sidebar
+  document.querySelector('[data-section="s1"]').classList.add('done');
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SECTION 2 — CV UPLOAD
+═══════════════════════════════════════════════════════════════════════ */
+async function uploadCVs() {
+  if (!S.jd) { showError('cv-error', 'Save a job description first (Section 1).'); return; }
+  const input = document.getElementById('cv-input');
+  const files = Array.from(input.files);
+  if (!files.length) { showError('cv-error', 'Select at least one PDF file.'); return; }
+
+  setSpinner('cv-spinner', true);
+  document.querySelector('[data-section="s2"] button:first-of-type, .btn-primary').disabled = true;
+  const prog = document.getElementById('cv-progress');
+  prog.textContent = `0 / ${files.length} uploaded`;
+
+  document.getElementById('cv-table-wrap').style.display = 'block';
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    prog.textContent = `${i + 1} / ${files.length} — ${file.name}`;
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('job_description', S.jd);
+      const data = await apiFetch('/upload-cv', { method: 'POST', body: fd });
+      S.candidates[data.candidate_id] = {
+        score: data.similarity_score,
+        passed: data.passed_filters,
+        attributes: data.attributes,
+        justification: data.justification,
+        failReason: data.filter_failure_reason
+      };
+      renderCVRow(data);
+    } catch (e) {
+      appendErrorRow(file.name, e.message);
+    }
+  }
+
+  setSpinner('cv-spinner', false);
+  prog.textContent = `Done — ${files.length} file(s) processed`;
+  document.querySelector('[data-section="s2"]').classList.add('done');
+}
+
+function renderCVRow(data) {
+  const tbody = document.getElementById('cv-tbody');
+  const tr = document.createElement('tr');
+  const passed = data.passed_filters;
+  if (!passed) tr.className = 'row-rejected';
+
+  const pct = Math.round(data.similarity_score * 100);
+  const topSkills = (data.attributes.skills || []).slice(0, 3).join(', ') || '—';
+  const statusText = passed ? 'Passed' : `Filtered — ${data.filter_failure_reason || 'criteria not met'}`;
+
+  tr.innerHTML = `
+    <td style="font-weight:500">${data.candidate_id}</td>
+    <td>
+      <div class="score-bar-wrap">
+        <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+        <span class="score-bar-label">${pct}%</span>
+      </div>
+    </td>
+    <td style="font-size:.8rem;color:var(--ink-muted)">${topSkills}</td>
+    <td style="font-size:.82rem;color:${passed ? 'var(--green)' : 'var(--ink-faint)'}">${statusText}</td>
+    <td>${passed
+      ? `<button class="btn btn-secondary btn-sm" onclick="startInterview('${data.candidate_id}')">Start interview</button>`
+      : ''}
+    </td>`;
+  tbody.appendChild(tr);
+}
+
+function appendErrorRow(filename, msg) {
+  const tbody = document.getElementById('cv-tbody');
+  const tr = document.createElement('tr');
+  tr.className = 'row-rejected';
+  tr.innerHTML = `<td>${filename}</td><td colspan="4" style="color:var(--red);font-size:.82rem">Upload error: ${msg}</td>`;
+  tbody.appendChild(tr);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SECTION 3 — INTERVIEW
+═══════════════════════════════════════════════════════════════════════ */
+async function startInterview(candidateId) {
+  showSection('s3');
+  document.getElementById('interview-placeholder').style.display = 'none';
+  document.getElementById('interview-container').style.display = 'block';
+  document.getElementById('interview-done').style.display = 'none';
+
+  // Header
+  const cand = S.candidates[candidateId];
+  document.getElementById('interview-header').innerHTML = `
+    <div>
+      <div class="candidate-header-name">${candidateId}</div>
+      <div class="candidate-header-meta">
+        CV score: ${Math.round(cand.score * 100)}% &nbsp;·&nbsp;
+        ${cand.attributes.years_of_experience} yrs exp &nbsp;·&nbsp;
+        ${cand.attributes.highest_degree || 'degree unspecified'}
+      </div>
+    </div>`;
+
+  // Loading state
+  document.getElementById('question-card').innerHTML = `
+    <div class="flex-row" style="color:var(--ink-muted);font-size:.9rem">
+      <span class="spinner active"></span> Generating personalised questions…
+    </div>`;
+
+  try {
+    const fd = new FormData();
+    fd.append('candidate_id', candidateId);
+    fd.append('job_description', S.jd);
+    const data = await apiFetch('/start-session', { method: 'POST', body: fd });
+
+    S.interview = {
+      candidateId,
+      questions: data.questions,
+      currentQ: 0,
+      evaluations: []
+    };
+
+    renderProgressPips();
+    renderQuestion();
+    document.querySelector('[data-section="s3"]').classList.add('active');
+  } catch (e) {
+    document.getElementById('question-card').innerHTML = `
+      <div class="error-banner show">${e.message}</div>`;
+  }
+}
+
+function renderProgressPips() {
+  const wrap = document.getElementById('progress-pips');
+  wrap.innerHTML = '';
+  S.interview.questions.forEach((_, i) => {
+    const pip = document.createElement('div');
+    pip.className = 'progress-pip' + (i === 0 ? ' current' : '');
+    pip.id = `pip-${i}`;
+    wrap.appendChild(pip);
+  });
+}
+
+function renderQuestion() {
+  const { questions, currentQ } = S.interview;
+  const q = questions[currentQ];
+  const [tagClass, tagLabel] = questionTypeTag(currentQ, questions.length);
+
+  document.getElementById('question-card').innerHTML = `
+    <div class="question-meta">
+      <span class="question-num">Q${currentQ + 1} of ${questions.length}</span>
+      <span class="question-type-tag ${tagClass}">${tagLabel}</span>
+    </div>
+    <div class="question-text">${q}</div>
+    <label class="field-label" for="answer-input">Your answer</label>
+    <textarea id="answer-input" placeholder="Type the candidate's response here…" rows="5"></textarea>
+    <div class="flex-row mt1">
+      <button class="btn btn-primary" id="submit-answer-btn" onclick="submitAnswer()">
+        <span id="answer-spinner" class="spinner"></span>
+        Submit answer
+      </button>
+    </div>
+    <div class="eval-result" id="eval-result"></div>`;
+
+  // Scroll to question
+  document.getElementById('question-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function submitAnswer() {
+  const { candidateId, questions, currentQ } = S.interview;
+  const answer = document.getElementById('answer-input').value.trim();
+  if (!answer) { document.getElementById('answer-input').focus(); return; }
+
+  const btn = document.getElementById('submit-answer-btn');
+  btn.disabled = true;
+  setSpinner('answer-spinner', true);
+
+  try {
+    const fd = new FormData();
+    fd.append('candidate_id', candidateId);
+    fd.append('question_index', String(currentQ));
+    fd.append('answer', answer);
+    fd.append('job_description', S.jd);
+    const data = await apiFetch('/submit-answer', { method: 'POST', body: fd });
+
+    S.interview.evaluations.push(data);
+    showEvalResult(data);
+
+    // Advance pip
+    document.getElementById(`pip-${currentQ}`)?.classList.replace('current', 'done');
+    const next = currentQ + 1;
+    if (next < questions.length) {
+      document.getElementById(`pip-${next}`)?.classList.add('current');
+    }
+
+    // Wait a beat then advance or finish
+    setTimeout(() => {
+      S.interview.currentQ = next;
+      if (next < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('interview-container').querySelector('.question-card').style.display = 'none';
+        document.getElementById('interview-done').style.display = 'block';
+        document.querySelector('[data-section="s3"]').classList.add('done');
+      }
+    }, 2800);
+
+  } catch (e) {
+    btn.disabled = false;
+    setSpinner('answer-spinner', false);
+    const er = document.getElementById('eval-result');
+    er.className = 'eval-result eval-weak show';
+    er.innerHTML = `<strong>Error:</strong> ${e.message}`;
+  }
+}
+
+function showEvalResult(data) {
+  const cls = scoreClass(data.score);
+  const er = document.getElementById('eval-result');
+  const keywords = (data.keywords_detected || [])
+    .map(k => `<span class="keyword-chip">${k}</span>`).join('');
+
+  er.className = `eval-result eval-${cls} show`;
+  er.innerHTML = `
+    <div class="eval-score-line">
+      <span class="score-badge score-${cls}">${data.score}</span>
+      <span>${data.flag.toUpperCase()} answer</span>
+    </div>
+    <div>${data.justification}</div>
+    ${keywords ? `<div class="keywords" style="margin-top:.5rem">${keywords}</div>` : ''}`;
+
+  document.getElementById('submit-answer-btn').disabled = true;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SECTION 4 — RESULTS
+═══════════════════════════════════════════════════════════════════════ */
+async function loadResults() {
+  document.getElementById('results-placeholder').style.display = 'none';
+  document.getElementById('results-container').style.display = 'block';
+  setSpinner('results-spinner', true);
+  document.getElementById('results-error').classList.remove('show');
+
+  try {
+    const data = await apiFetch('/results');
+    S.resultsData = data;
+    renderResults(data);
+    document.querySelector('[data-section="s4"]').classList.add('done');
+  } catch (e) {
+    showError('results-error', e.message);
+  } finally {
+    setSpinner('results-spinner', false);
+  }
+}
+
+function renderResults(data) {
+  // Stats bar
+  document.getElementById('results-stats').innerHTML = `
+    <div class="results-stat">
+      <div class="results-stat-num">${data.total_candidates}</div>
+      <div class="results-stat-label">Total</div>
+    </div>
+    <div class="results-stat">
+      <div class="results-stat-num" style="color:var(--green)">${data.shortlisted}</div>
+      <div class="results-stat-label">Shortlisted</div>
+    </div>
+    <div class="results-stat">
+      <div class="results-stat-num" style="color:var(--red)">${data.rejected}</div>
+      <div class="results-stat-label">Rejected</div>
+    </div>`;
+
+  // Table
+  const tbody = document.getElementById('results-tbody');
+  tbody.innerHTML = '';
+  data.candidates.forEach(c => {
+    const tr = document.createElement('tr');
+    const pillCls = c.recommendation === 'shortlist' ? 'pill-shortlist' : 'pill-reject';
+    const pillText = c.recommendation === 'shortlist' ? '✓ Shortlist' : '✗ Reject';
+    const chatbotAvg = c.breakdown.chatbot_score_count > 0
+      ? `${c.breakdown.avg_chatbot_score.toFixed(1)}/10`
+      : '<span style="color:var(--ink-faint)">—</span>';
+
+    tr.innerHTML = `
+      <td style="font-family:var(--mono);font-size:.8rem;color:var(--ink-faint)">#${c.rank}</td>
+      <td style="font-weight:500">${c.candidate_id}</td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar"><div class="score-bar-fill" style="width:${Math.round(c.final_score*100)}%"></div></div>
+          <span class="score-bar-label">${Math.round(c.final_score*100)}%</span>
+        </div>
+      </td>
+      <td style="font-family:var(--mono);font-size:.82rem">${Math.round(c.breakdown.cv_similarity*100)}%</td>
+      <td style="font-family:var(--mono);font-size:.82rem">${chatbotAvg}</td>
+      <td><span class="pill ${pillCls}">${pillText}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ── CSV export ──────────────────────────────────────────────────────── */
+function exportCSV() {
+  if (!S.resultsData) return;
+  const rows = [['Rank','Candidate','Final Score','CV Score','Chatbot Avg','Recommendation','Summary']];
+  S.resultsData.candidates.forEach(c => {
+    rows.push([
+      c.rank,
+      c.candidate_id,
+      c.final_score.toFixed(4),
+      c.breakdown.cv_similarity.toFixed(4),
+      c.breakdown.avg_chatbot_score.toFixed(2),
+      c.recommendation,
+      `"${c.summary.replace(/"/g, '""')}"`
+    ]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `recruitiq_results_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
