@@ -76,7 +76,7 @@ class TestComputeFinalScore:
         bonus      = 0.0
         final      = 0.740
         """
-        evals = [MockEval(7, "strong"), MockEval(7, "strong")]
+        evals = [MockEval(7, "neutral"), MockEval(7, "neutral")]
         bd = compute_final_score(0.80, evals)
         assert bd.cv_component      == pytest.approx(0.32, abs=1e-4)
         assert bd.chatbot_component == pytest.approx(0.42, abs=1e-4)
